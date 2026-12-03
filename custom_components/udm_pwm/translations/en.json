@@ -20,8 +20,10 @@
           "pwm2": "Target PWM 2",
           "interval": "Polling interval",
           "smart_interval": "SMART polling interval",
-          "curve_min_temp": "Curve minimum temperature",
-          "curve_max_temp": "Curve maximum temperature",
+          "curve_min_temp": "PWM 1 curve minimum temperature",
+          "curve_max_temp": "PWM 1 curve maximum temperature",
+          "curve_pwm2_min_temp": "PWM 2 curve minimum temperature",
+          "curve_pwm2_max_temp": "PWM 2 curve maximum temperature",
           "curve_hysteresis": "Curve hysteresis",
           "curve_min_pwm": "PWM 1 curve minimum",
           "curve_max_pwm": "PWM 1 curve maximum",
@@ -55,8 +57,10 @@
           "pwm2": "Target PWM 2",
           "interval": "Polling interval",
           "smart_interval": "SMART polling interval",
-          "curve_min_temp": "Curve minimum temperature",
-          "curve_max_temp": "Curve maximum temperature",
+          "curve_min_temp": "PWM 1 curve minimum temperature",
+          "curve_max_temp": "PWM 1 curve maximum temperature",
+          "curve_pwm2_min_temp": "PWM 2 curve minimum temperature",
+          "curve_pwm2_max_temp": "PWM 2 curve maximum temperature",
           "curve_hysteresis": "Curve hysteresis",
           "curve_min_pwm": "PWM 1 curve minimum",
           "curve_max_pwm": "PWM 1 curve maximum",
@@ -120,10 +124,16 @@
         "name": "SMART polling interval"
       },
       "curve_min_temp": {
-        "name": "Curve minimum temperature"
+        "name": "PWM 1 curve minimum temperature"
       },
       "curve_max_temp": {
-        "name": "Curve maximum temperature"
+        "name": "PWM 1 curve maximum temperature"
+      },
+      "curve_pwm2_min_temp": {
+        "name": "PWM 2 curve minimum temperature"
+      },
+      "curve_pwm2_max_temp": {
+        "name": "PWM 2 curve maximum temperature"
       },
       "curve_hysteresis": {
         "name": "Curve hysteresis"

@@ -16,7 +16,7 @@ The integration supports three control modes:
 
 - `monitor`: read telemetry only and let the UniFi device manage its own fans.
 - `fixed`: hold explicit PWM values, useful for quickly cooling the system without fan curve hysteresis lowering the speed again.
-- `curve`: adjust PWM from configurable fan curves, useful when the device is installed in a well-ventilated place and does not need the same fan speed as a warmer cabinet or rack. PWM 1 is controlled from the HDD SMART temperature, while PWM 2 is controlled from the highest of the three configured hwmon temperature sensors. The curves use hysteresis when lowering fan speed, so they react quickly to heat but do not immediately drop back on small temperature changes.
+- `curve`: adjust PWM from configurable fan curves, useful when the device is installed in a well-ventilated place and does not need the same fan speed as a warmer cabinet or rack. PWM 1 is controlled from the HDD SMART temperature, while PWM 2 is controlled from the highest of the three configured hwmon temperature sensors. Each fan curve has its own temperature range and PWM range, so PWM 2 can intentionally use a higher temperature range or lower PWM range than the HDD-focused fan. The curves use hysteresis when lowering fan speed, so they react quickly to heat but do not immediately drop back on small temperature changes.
 
 The exact physical meaning of the three non-HDD hwmon temperature sensors is not currently documented here and may vary by UDM model or firmware version.
 
@@ -43,14 +43,18 @@ The exact physical meaning of the three non-HDD hwmon temperature sensors is not
 - `number.udm_pro_target_pwm_2`
 - `number.udm_pro_polling_interval`
 - `number.udm_pro_smart_polling_interval`
-- `number.udm_pro_curve_minimum_temperature`
-- `number.udm_pro_curve_maximum_temperature`
+- `number.udm_pro_pwm_1_curve_minimum_temperature`
+- `number.udm_pro_pwm_1_curve_maximum_temperature`
+- `number.udm_pro_pwm_2_curve_minimum_temperature`
+- `number.udm_pro_pwm_2_curve_maximum_temperature`
 - `number.udm_pro_curve_hysteresis`
 - `number.udm_pro_pwm_1_curve_minimum`
 - `number.udm_pro_pwm_1_curve_maximum`
 - `number.udm_pro_pwm_2_curve_minimum`
 - `number.udm_pro_pwm_2_curve_maximum`
 - `select.udm_pro_control_mode`
+
+Installations created before 0.3.0 keep their original entity IDs for the PWM 1 curve temperature limits (for example `number.udm_pro_curve_minimum_temperature`). The new PWM 2 temperature limits start from the existing curve temperature range, so upgrading does not change fan behaviour.
 
 ## Installation with HACS
 
@@ -76,7 +80,7 @@ The setup flow asks for:
 - Target PWM values
 - Polling interval
 - SMART polling interval
-- Fan curve temperature limits
+- Separate fan curve temperature limits for PWM 1 and PWM 2
 - Separate fan curve PWM limits for PWM 1 and PWM 2
 - Fan curve hysteresis
 - Optional sysfs paths and SMART device path
@@ -89,7 +93,8 @@ Default values:
 - PWM 2: `140`
 - Polling interval: `60` seconds
 - SMART polling interval: `300` seconds
-- Curve temperature range: `35` to `45 °C`
+- Curve PWM 1 temperature range: `35` to `45 °C`
+- Curve PWM 2 temperature range: `35` to `45 °C`
 - Curve hysteresis: `2 °C`
 - Curve PWM 1 range: `120` to `200`
 - Curve PWM 2 range: `120` to `200`

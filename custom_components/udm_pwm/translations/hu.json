@@ -4,23 +4,26 @@
       "already_configured": "Ez az UDM Pro már be van állítva."
     },
     "error": {
-      "cannot_connect": "Nem sikerült SSH-n csatlakozni az UDM Pro eszközhöz."
+      "cannot_connect": "Nem sikerült SSH-n csatlakozni az UDM Pro eszközhöz.",
+      "invalid_auth": "Hibás SSH hitelesítés. Ellenőrizd a jelszót, és próbáld újra."
     },
     "step": {
       "user": {
         "title": "UDM Pro ventilátor vezérlés",
-        "description": "SSH kapcsolattal csatlakozik az UDM Pro eszközhöz. Az UDM Pro-ra nem telepit semmit.",
+        "description": "SSH kapcsolattal csatlakozik az UDM Pro eszközhöz. Az UDM Pro-ra nem telepít semmit.",
         "data": {
           "host": "Hoszt",
           "username": "Felhasznalónév",
           "password": "Jelszó",
           "control_mode": "Vezérlési mód",
-          "pwm1": "Cel PWM 1",
-          "pwm2": "Cel PWM 2",
-          "interval": "Lekérdezesi időköz",
+          "pwm1": "Cél PWM 1",
+          "pwm2": "Cél PWM 2",
+          "interval": "Lekérdezési időköz",
           "smart_interval": "SMART lekérdezési időköz",
-          "curve_min_temp": "Görbe minimum hőmérséklet",
-          "curve_max_temp": "Görbe maximum hőmérséklet",
+          "curve_min_temp": "PWM 1 görbe minimum hőmérséklet",
+          "curve_max_temp": "PWM 1 görbe maximum hőmérséklet",
+          "curve_pwm2_min_temp": "PWM 2 görbe minimum hőmérséklet",
+          "curve_pwm2_max_temp": "PWM 2 görbe maximum hőmérséklet",
           "curve_hysteresis": "Görbe hiszterézis",
           "curve_min_pwm": "PWM 1 görbe minimum",
           "curve_max_pwm": "PWM 1 görbe maximum",
@@ -35,6 +38,13 @@
           "temp3_path": "Hőmérséklet 3 sysfs útvonal",
           "hdd_device": "SMART lemez eszköz"
         }
+      },
+      "reauth_confirm": {
+        "title": "UDM Pro ventilátor vezérlés újrahitelesítése",
+        "description": "Add meg az UDM Pro új SSH jelszavát.",
+        "data": {
+          "password": "Jelszó"
+        }
       }
     }
   },
@@ -45,10 +55,12 @@
         "data": {
           "pwm1": "Cél PWM 1",
           "pwm2": "Cél PWM 2",
-          "interval": "Lekérdezesi időköz",
+          "interval": "Lekérdezési időköz",
           "smart_interval": "SMART lekérdezési időköz",
-          "curve_min_temp": "Görbe minimum hőmérséklet",
-          "curve_max_temp": "Görbe maximum hőmérséklet",
+          "curve_min_temp": "PWM 1 görbe minimum hőmérséklet",
+          "curve_max_temp": "PWM 1 görbe maximum hőmérséklet",
+          "curve_pwm2_min_temp": "PWM 2 görbe minimum hőmérséklet",
+          "curve_pwm2_max_temp": "PWM 2 görbe maximum hőmérséklet",
           "curve_hysteresis": "Görbe hiszterézis",
           "curve_min_pwm": "PWM 1 görbe minimum",
           "curve_max_pwm": "PWM 1 görbe maximum",
@@ -112,10 +124,16 @@
         "name": "SMART lekérdezési időköz"
       },
       "curve_min_temp": {
-        "name": "Görbe minimum hőmérséklet"
+        "name": "PWM 1 görbe minimum hőmérséklet"
       },
       "curve_max_temp": {
-        "name": "Görbe maximum hőmérséklet"
+        "name": "PWM 1 görbe maximum hőmérséklet"
+      },
+      "curve_pwm2_min_temp": {
+        "name": "PWM 2 görbe minimum hőmérséklet"
+      },
+      "curve_pwm2_max_temp": {
+        "name": "PWM 2 görbe maximum hőmérséklet"
       },
       "curve_hysteresis": {
         "name": "Görbe hiszterézis"

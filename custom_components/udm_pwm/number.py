@@ -18,7 +18,9 @@ from .const import (
     CONF_CURVE_MIN_PWM,
     CONF_CURVE_MIN_TEMP,
     CONF_CURVE_PWM2_MAX_PWM,
+    CONF_CURVE_PWM2_MAX_TEMP,
     CONF_CURVE_PWM2_MIN_PWM,
+    CONF_CURVE_PWM2_MIN_TEMP,
     CONF_INTERVAL,
     CONF_PWM1,
     CONF_PWM2,
@@ -29,7 +31,9 @@ from .const import (
     DEFAULT_CURVE_MIN_PWM,
     DEFAULT_CURVE_MIN_TEMP,
     DEFAULT_CURVE_PWM2_MAX_PWM,
+    DEFAULT_CURVE_PWM2_MAX_TEMP,
     DEFAULT_CURVE_PWM2_MIN_PWM,
+    DEFAULT_CURVE_PWM2_MIN_TEMP,
     DEFAULT_INTERVAL,
     DEFAULT_PWM1,
     DEFAULT_PWM2,
@@ -111,6 +115,24 @@ NUMBERS: tuple[UdmProNumberEntityDescription, ...] = (
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
     ),
     UdmProNumberEntityDescription(
+        key="curve_pwm2_min_temp",
+        translation_key="curve_pwm2_min_temp",
+        option_key=CONF_CURVE_PWM2_MIN_TEMP,
+        native_min_value=MIN_CURVE_TEMP,
+        native_max_value=MAX_CURVE_TEMP,
+        native_step=1,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+    ),
+    UdmProNumberEntityDescription(
+        key="curve_pwm2_max_temp",
+        translation_key="curve_pwm2_max_temp",
+        option_key=CONF_CURVE_PWM2_MAX_TEMP,
+        native_min_value=MIN_CURVE_TEMP,
+        native_max_value=MAX_CURVE_TEMP,
+        native_step=1,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+    ),
+    UdmProNumberEntityDescription(
         key="curve_hysteresis",
         translation_key="curve_hysteresis",
         option_key=CONF_CURVE_HYSTERESIS,
@@ -160,12 +182,32 @@ DEFAULT_NUMBER_VALUES = {
     CONF_SMART_INTERVAL: DEFAULT_SMART_INTERVAL,
     CONF_CURVE_MIN_TEMP: DEFAULT_CURVE_MIN_TEMP,
     CONF_CURVE_MAX_TEMP: DEFAULT_CURVE_MAX_TEMP,
+    CONF_CURVE_PWM2_MIN_TEMP: DEFAULT_CURVE_PWM2_MIN_TEMP,
+    CONF_CURVE_PWM2_MAX_TEMP: DEFAULT_CURVE_PWM2_MAX_TEMP,
     CONF_CURVE_HYSTERESIS: DEFAULT_CURVE_HYSTERESIS,
     CONF_CURVE_MIN_PWM: DEFAULT_CURVE_MIN_PWM,
     CONF_CURVE_MAX_PWM: DEFAULT_CURVE_MAX_PWM,
     CONF_CURVE_PWM2_MIN_PWM: DEFAULT_CURVE_PWM2_MIN_PWM,
     CONF_CURVE_PWM2_MAX_PWM: DEFAULT_CURVE_PWM2_MAX_PWM,
 }
+
+# Entries created before 0.3.0 have no PWM 2 temperature range; fall back to
+# the shared (PWM 1) range so upgrading does not change fan behaviour.
+FALLBACK_OPTION_KEYS = {
+    CONF_CURVE_PWM2_MIN_TEMP: CONF_CURVE_MIN_TEMP,
+    CONF_CURVE_PWM2_MAX_TEMP: CONF_CURVE_MAX_TEMP,
+}
+
+
+def _configured_value(entry: ConfigEntry, key: str) -> int:
+    """Return an option value from options, data, fallback key or default."""
+
+    for source in (entry.options, entry.data):
+        if key in source:
+            return source[key]
+    if (fallback_key := FALLBACK_OPTION_KEYS.get(key)) is not None:
+        return _configured_value(entry, fallback_key)
+    return DEFAULT_NUMBER_VALUES[key]
 
 
 async def async_setup_entry(
@@ -202,15 +244,7 @@ class UdmProNumber(UdmProFanControlEntity, NumberEntity):
     def native_value(self) -> int:
         """Return the configured value."""
 
-        return int(
-            self._entry.options.get(
-                self.entity_description.option_key,
-                self._entry.data.get(
-                    self.entity_description.option_key,
-                    DEFAULT_NUMBER_VALUES[self.entity_description.option_key],
-                ),
-            )
-        )
+        return int(_configured_value(self._entry, self.entity_description.option_key))
 
     async def async_set_native_value(self, value: float) -> None:
         """Update the config entry option and refresh the device."""

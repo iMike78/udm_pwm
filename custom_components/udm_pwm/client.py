@@ -20,7 +20,9 @@ from .const import (
     CONF_CURVE_MIN_PWM,
     CONF_CURVE_MIN_TEMP,
     CONF_CURVE_PWM2_MAX_PWM,
+    CONF_CURVE_PWM2_MAX_TEMP,
     CONF_CURVE_PWM2_MIN_PWM,
+    CONF_CURVE_PWM2_MIN_TEMP,
     CONF_FAN1_RPM_PATH,
     CONF_FAN2_RPM_PATH,
     CONF_HDD_DEVICE,
@@ -43,7 +45,9 @@ from .const import (
     DEFAULT_CURVE_MIN_PWM,
     DEFAULT_CURVE_MIN_TEMP,
     DEFAULT_CURVE_PWM2_MAX_PWM,
+    DEFAULT_CURVE_PWM2_MAX_TEMP,
     DEFAULT_CURVE_PWM2_MIN_PWM,
+    DEFAULT_CURVE_PWM2_MIN_TEMP,
     DEFAULT_FAN1_RPM_PATH,
     DEFAULT_FAN2_RPM_PATH,
     DEFAULT_HDD_DEVICE,
@@ -80,6 +84,8 @@ class UdmProFanControlSettings:
     smart_interval: int
     curve_min_temp: int
     curve_max_temp: int
+    curve_pwm2_min_temp: int
+    curve_pwm2_max_temp: int
     curve_hysteresis: int
     curve_min_pwm: int
     curve_max_pwm: int
@@ -117,6 +123,20 @@ class UdmProFanControlSettings:
             ),
             curve_max_temp=int(
                 merged.get(CONF_CURVE_MAX_TEMP, DEFAULT_CURVE_MAX_TEMP)
+            ),
+            # Entries created before 0.3.0 have no PWM 2 temperature range;
+            # keep their behaviour by reusing the shared (PWM 1) range.
+            curve_pwm2_min_temp=int(
+                merged.get(
+                    CONF_CURVE_PWM2_MIN_TEMP,
+                    merged.get(CONF_CURVE_MIN_TEMP, DEFAULT_CURVE_PWM2_MIN_TEMP),
+                )
+            ),
+            curve_pwm2_max_temp=int(
+                merged.get(
+                    CONF_CURVE_PWM2_MAX_TEMP,
+                    merged.get(CONF_CURVE_MAX_TEMP, DEFAULT_CURVE_PWM2_MAX_TEMP),
+                )
             ),
             curve_hysteresis=int(
                 merged.get(CONF_CURVE_HYSTERESIS, DEFAULT_CURVE_HYSTERESIS)
@@ -341,12 +361,16 @@ class UdmProFanControlClient:
         target_pwm1 = self._curve_target_with_hysteresis(
             hdd_temperature,
             self._last_curve_pwm1,
+            self.settings.curve_min_temp,
+            self.settings.curve_max_temp,
             self.settings.curve_min_pwm,
             self.settings.curve_max_pwm,
         )
         target_pwm2 = self._curve_target_with_hysteresis(
             max(hwmon_temperatures) if hwmon_temperatures else None,
             self._last_curve_pwm2,
+            self.settings.curve_pwm2_min_temp,
+            self.settings.curve_pwm2_max_temp,
             self.settings.curve_pwm2_min_pwm,
             self.settings.curve_pwm2_max_pwm,
         )
@@ -359,6 +383,8 @@ class UdmProFanControlClient:
         self,
         temperature: int | None,
         last_pwm: int | None,
+        min_temp: int,
+        max_temp: int,
         min_pwm: int,
         max_pwm: int,
     ) -> int:
@@ -366,7 +392,7 @@ class UdmProFanControlClient:
         if temperature is None:
             return max_pwm
 
-        target = self._curve_pwm(temperature, min_pwm, max_pwm)
+        target = self._curve_pwm(temperature, min_temp, max_temp, min_pwm, max_pwm)
         clamped_last_pwm = (
             None if last_pwm is None else min(max(last_pwm, min_pwm), max_pwm)
         )
@@ -374,16 +400,19 @@ class UdmProFanControlClient:
             clamped_last_pwm is not None
             and target < clamped_last_pwm
             and temperature
-            > self._temperature_for_pwm(clamped_last_pwm, min_pwm, max_pwm)
+            > self._temperature_for_pwm(
+                clamped_last_pwm, min_temp, max_temp, min_pwm, max_pwm
+            )
             - self.settings.curve_hysteresis
         ):
             return clamped_last_pwm
 
         return target
 
-    def _curve_pwm(self, temperature: int, min_pwm: int, max_pwm: int) -> int:
-        min_temp = self.settings.curve_min_temp
-        max_temp = max(self.settings.curve_max_temp, min_temp + 1)
+    def _curve_pwm(
+        self, temperature: int, min_temp: int, max_temp: int, min_pwm: int, max_pwm: int
+    ) -> int:
+        max_temp = max(max_temp, min_temp + 1)
         max_pwm = max(max_pwm, min_pwm)
 
         if temperature <= min_temp:
@@ -394,9 +423,10 @@ class UdmProFanControlClient:
         ratio = (temperature - min_temp) / (max_temp - min_temp)
         return round(min_pwm + ratio * (max_pwm - min_pwm))
 
-    def _temperature_for_pwm(self, pwm: int, min_pwm: int, max_pwm: int) -> float:
-        min_temp = self.settings.curve_min_temp
-        max_temp = max(self.settings.curve_max_temp, min_temp + 1)
+    def _temperature_for_pwm(
+        self, pwm: int, min_temp: int, max_temp: int, min_pwm: int, max_pwm: int
+    ) -> float:
+        max_temp = max(max_temp, min_temp + 1)
         max_pwm = max(max_pwm, min_pwm)
 
         if pwm <= min_pwm:

@@ -30,7 +30,9 @@ from .const import (
     CONF_CURVE_MIN_PWM,
     CONF_CURVE_MIN_TEMP,
     CONF_CURVE_PWM2_MAX_PWM,
+    CONF_CURVE_PWM2_MAX_TEMP,
     CONF_CURVE_PWM2_MIN_PWM,
+    CONF_CURVE_PWM2_MIN_TEMP,
     CONF_PWM1,
     CONF_PWM1_PATH,
     CONF_PWM2,
@@ -47,7 +49,9 @@ from .const import (
     DEFAULT_CURVE_MIN_PWM,
     DEFAULT_CURVE_MIN_TEMP,
     DEFAULT_CURVE_PWM2_MAX_PWM,
+    DEFAULT_CURVE_PWM2_MAX_TEMP,
     DEFAULT_CURVE_PWM2_MIN_PWM,
+    DEFAULT_CURVE_PWM2_MIN_TEMP,
     DEFAULT_FAN1_RPM_PATH,
     DEFAULT_FAN2_RPM_PATH,
     DEFAULT_HDD_DEVICE,
@@ -109,6 +113,12 @@ class UdmProFanControlConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         CONF_SMART_INTERVAL: user_input[CONF_SMART_INTERVAL],
                         CONF_CURVE_MIN_TEMP: user_input[CONF_CURVE_MIN_TEMP],
                         CONF_CURVE_MAX_TEMP: user_input[CONF_CURVE_MAX_TEMP],
+                        CONF_CURVE_PWM2_MIN_TEMP: user_input[
+                            CONF_CURVE_PWM2_MIN_TEMP
+                        ],
+                        CONF_CURVE_PWM2_MAX_TEMP: user_input[
+                            CONF_CURVE_PWM2_MAX_TEMP
+                        ],
                         CONF_CURVE_HYSTERESIS: user_input[CONF_CURVE_HYSTERESIS],
                         CONF_CURVE_MIN_PWM: user_input[CONF_CURVE_MIN_PWM],
                         CONF_CURVE_MAX_PWM: user_input[CONF_CURVE_MAX_PWM],
@@ -315,6 +325,20 @@ def _shared_fields(values: dict[str, Any]) -> dict[Any, Any]:
         vol.Required(
             CONF_CURVE_MAX_TEMP,
             default=values.get(CONF_CURVE_MAX_TEMP, DEFAULT_CURVE_MAX_TEMP),
+        ): _curve_temperature_selector(),
+        vol.Required(
+            CONF_CURVE_PWM2_MIN_TEMP,
+            default=values.get(
+                CONF_CURVE_PWM2_MIN_TEMP,
+                values.get(CONF_CURVE_MIN_TEMP, DEFAULT_CURVE_PWM2_MIN_TEMP),
+            ),
+        ): _curve_temperature_selector(),
+        vol.Required(
+            CONF_CURVE_PWM2_MAX_TEMP,
+            default=values.get(
+                CONF_CURVE_PWM2_MAX_TEMP,
+                values.get(CONF_CURVE_MAX_TEMP, DEFAULT_CURVE_PWM2_MAX_TEMP),
+            ),
         ): _curve_temperature_selector(),
         vol.Required(
             CONF_CURVE_HYSTERESIS,
