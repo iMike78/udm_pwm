@@ -1,0 +1,104 @@
+name: Bug report
+description: Something in UDM Pro Fan Control does not work as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a problem. Please fill in as much as you can, it makes the bug much easier to track down.
+
+        **Never post your SSH password or other secrets.** Please check the log snippet before submitting.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: A clear and concise description of what the bug is.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: To Reproduce
+      description: Steps to reproduce the behavior.
+      placeholder: |
+        1. Go to '...'
+        2. Change '...'
+        3. Wait for the next poll
+        4. See error
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: A clear and concise description of what you expected to happen.
+    validations:
+      required: true
+
+  - type: input
+    id: ha_version
+    attributes:
+      label: Home Assistant version
+      description: Settings > About.
+      placeholder: "e.g. 2026.11.2"
+    validations:
+      required: true
+
+  - type: input
+    id: integration_version
+    attributes:
+      label: UDM Pro Fan Control version
+      description: Settings > Devices & services > UDM Pro Fan Control, or the Marketplace (HACS) page.
+      placeholder: "e.g. 0.3.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: control_mode
+    attributes:
+      label: Control mode
+      description: The control mode set in the integration options.
+      options:
+        - monitor
+        - fixed
+        - curve
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: UniFi device model and firmware
+      description: Model and UniFi OS version, from the UniFi console (Settings > Control Plane > Console).
+      placeholder: "e.g. UDM Pro, UniFi OS 4.3.6"
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Debug log
+      description: |
+        Enable debug logging, reproduce the problem, then paste the relevant lines.
+        Either use "Enable debug logging" on the integration page (Settings > Devices & services > UDM Pro Fan Control), or add this to `configuration.yaml` and restart:
+
+        ```yaml
+        logger:
+          default: warning
+          logs:
+            custom_components.udm_pwm: debug
+        ```
+      render: text
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional context
+      description: Anything else that may help, e.g. screenshots, HDD model, or custom sysfs paths you set.
+    validations:
+      required: false
